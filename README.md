@@ -1,24 +1,20 @@
 # Discord cada 5
 
-App Android con una sola funcion: abrir Discord en cada multiplo de 5 minutos del reloj
-(12:00, 12:05, 12:10...), las 24 horas.
+App Android que, sin tocar nada:
+1. Despierta el telefono y abre Discord 30 s antes de cada :00, :05, :10...
+2. Lee la pantalla de Discord y pulsa **Claim** solo cuando el token dice "Disappears en 5 minutos".
+3. Mira la respuesta del bot: "Not this time" se anota como intento sin suerte; cualquier otra respuesta suena la alarma como posible premio.
 
-## Obtener el APK
+## Configuracion (una sola vez)
+1. Instala el APK nuevo encima del anterior.
+2. **A) Accesibilidad**: activa "Discord cada 5 (Auto-Claim)". Si sale en gris: Ajustes > Apps > Discord cada 5 > menu de 3 puntos > "Permitir ajustes restringidos", y vuelve a intentarlo.
+3. **B)** permiso de mostrar sobre otras apps. **C)** bateria sin restricciones.
+4. Activa los tres interruptores de la app.
 
-**Opcion A, GitHub (sin instalar nada):**
-1. Sube esta carpeta a un repositorio nuevo en GitHub.
-2. Pestana *Actions* > *Build APK* > espera a que termine.
-3. Descarga el artefacto `DiscordCada5-apk` (contiene `app-debug.apk`).
+## Cada noche
+1. Desbloquea el telefono, abre Discord en el canal del bot y deja el chat abajo del todo.
+2. Conecta el cargador y activa **Modo noche**.
+3. Deja el telefono sin tocar. El bloqueo de pantalla debe ser Ninguno o Deslizar (con PIN/huella, si la pantalla se apaga no puede abrirse sola).
 
-**Opcion B, Android Studio:** abre la carpeta y ejecuta *Build > Build APK(s)*.
-
-## Configuracion en el telefono (una sola vez)
-1. Instala el APK (permite "instalar apps desconocidas").
-2. Abre la app y pulsa **1) Permitir mostrar sobre otras apps**: sin esto Android bloquea abrir Discord desde segundo plano.
-3. Pulsa **2) Sin restricciones de bateria** (recomendado, sobre todo en Xiaomi, Samsung, Huawei, etc.).
-4. Pulsa **Activar**.
-
-## Notas
-- Usa `AlarmManager.setAlarmClock`: es exacta y no la frena el modo Doze. Por eso Android muestra un icono de alarma en la barra de estado mientras esta activa.
-- Se reprograma sola tras reiniciar el telefono.
-- Si cierras la app a la fuerza desde Ajustes, Android cancela las alarmas; vuelve a abrirla y pulsa Activar.
+## Si no pulsa
+Deja Discord abierto en el canal unos segundos, abre la app y pulsa **Copiar diagnostico**; pegalo para ajustar la lectura de pantalla.

@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="service_desc">Solo lee la pantalla de Discord para pulsar el boton Claim de los tokens nuevos. No se usa en ninguna otra app.</string>
+</resources>

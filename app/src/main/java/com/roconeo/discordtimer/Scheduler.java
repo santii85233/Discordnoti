@@ -4,19 +4,20 @@ import android.app.AlarmManager;
 import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
-import android.content.SharedPreferences;
 
 final class Scheduler {
 
-    private static final long INTERVAL_MS = 5 * 60 * 1000L;
-    private static final String PREFS = "prefs";
-    private static final String KEY_ENABLED = "enabled";
+    private static final long STEP_MS = 5 * 60 * 1000L;
+    /** Se despierta 30 s ANTES de cada :00, :05, :10... para que Discord ya este cargado cuando salga el token. */
+    private static final long LEAD_MS = 30 * 1000L;
 
     private Scheduler() {}
 
-    /** Proximo multiplo de 5 minutos del reloj (12:05, 12:10, 12:15...). */
-    static long nextTick(long nowMs) {
-        return (nowMs / INTERVAL_MS + 1) * INTERVAL_MS;
+    /** Proxima alarma: 30 s antes del siguiente multiplo de 5 minutos del reloj. */
+    static long nextWake(long nowMs) {
+        long t = (nowMs / STEP_MS + 1) * STEP_MS - LEAD_MS;
+        if (t <= nowMs + 500) t += STEP_MS;
+        return t;
     }
 
     private static PendingIntent tickIntent(Context c) {
@@ -26,16 +27,15 @@ final class Scheduler {
     }
 
     /**
-     * Usa setAlarmClock: es exacta, no la frena Doze y no requiere el permiso
-     * SCHEDULE_EXACT_ALARM. Como contrapartida, Android muestra el icono de
-     * alarma en la barra de estado.
+     * setAlarmClock: exacta, no la frena Doze y no requiere SCHEDULE_EXACT_ALARM.
+     * Android muestra el icono de alarma en la barra de estado mientras este activa.
      */
     static void scheduleNext(Context c) {
         AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
         PendingIntent show = PendingIntent.getActivity(
                 c, 1, new Intent(c, MainActivity.class),
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-        long when = nextTick(System.currentTimeMillis());
+        long when = nextWake(System.currentTimeMillis());
         am.setAlarmClock(new AlarmManager.AlarmClockInfo(when, show), tickIntent(c));
     }
 
@@ -45,15 +45,11 @@ final class Scheduler {
     }
 
     static boolean isEnabled(Context c) {
-        return prefs(c).getBoolean(KEY_ENABLED, false);
+        return Store.bool(c, "enabled", false);
     }
 
     static void setEnabled(Context c, boolean enabled) {
-        prefs(c).edit().putBoolean(KEY_ENABLED, enabled).apply();
+        Store.setBool(c, "enabled", enabled);
         if (enabled) scheduleNext(c); else cancel(c);
-    }
-
-    private static SharedPreferences prefs(Context c) {
-        return c.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
     }
 }
